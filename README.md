@@ -1,5 +1,12 @@
 algoritmo "AFSS_AutoFacilSalesSystem"
 var
+git init
+git add AFSS_AutoFacilSalesSystem.alg
+git commit -m "Sistema de vendas AutoFácil"
+git branch -M main
+git remote add origin https://github.com/SEU_USUARIO/NOME_DO_REPOSITORIO.git
+git push -u origin main
+
     // Variáveis para carros
     modelos: vetor[1..100] de caractere
     anos: vetor[1..100] de inteiro
@@ -169,3 +176,5 @@ inicio
         fimescolha
       ate opcao=5
 fimalgoritmo
+
+              
