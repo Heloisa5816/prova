@@ -1,213 +1,171 @@
-# provaUC3
-me passa, por favor
-algoritmo "Compras_AFSS"
-
+algoritmo "AFSS_AutoFacilSalesSystem"
 var
-    i, qtdCarros, qtdCompras, escolha : inteiro
+    // Variáveis para carros
+    modelos: vetor[1..100] de caractere
+    anos: vetor[1..100] de inteiro
+    precos: vetor[1..100] de real
+    estoques: vetor[1..100] de inteiro
+    totalCarros: inteiro
 
-    // Vetor com até 50 carros cadastrados
-    carros : vetor[1..50] de registro
-        modelo : caractere
-        ano : inteiro
-        preco : real
-        estoque : inteiro
-    fimregistro
+    // Variáveis para clientes
+    clienteNome: caractere
+    clienteCPF: caractere
+    clienteEmail: caractere
 
-    // Armazena os índices dos carros comprados
-    compras : vetor[1..50] de inteiro
+    // Variáveis para compras
+    carrosComprados: vetor[1..100] de inteiro
+    qtdComprados: vetor[1..100] de inteiro
+    totalCompras: inteiro
+
+    // Variáveis auxiliares
+    opcao: inteiro
+    i, j: inteiro
+    anoAtual: inteiro
+    precoTotal, descontoTotal, impostoTotal, valorFinal: real
+    maiorPreco: real
+    somaPrecos: real
+    mediaPrecos: real
+    posMaiorPreco: inteiro
 
 inicio
-    escreval("=== CADASTRO DE CARROS ===")
+    totalCarros <- 0
+    totalCompras <- 0
+    anoAtual <- 2025 // Atualize conforme o ano atual
 
+    // Menu principal
     repita
-        escreva("Quantos carros deseja cadastrar (máx 50)? ")
-        leia(qtdCarros)
-    ate qtdCarros >= 1 e qtdCarros <= 50
+        escreval("=== AutoFácil Sales System ===")
+        escreval("1. Cadastrar Carro")
+        escreval("2. Cadastrar Cliente")
+        escreval("3. Registrar Compra")
+        escreval("4. Gerar Relatório Final")
+        escreval("5. Sair")
+        escreva("Escolha uma opção: ")
+        leia(opcao)
 
-    para i de 1 ate qtdCarros faca
-        escreval()
-        escreval("Carro ", i)
-        escreva("Modelo: ")
-        leia(carros[i].modelo)
+        escolha opcao
+            caso 1
+                // Cadastro de Carro
+                se totalCarros < 100 entao
+                    totalCarros <- totalCarros + 1
+                    escreva("Modelo: ")
+                    leia(modelos[totalCarros])
+                    escreva("Ano: ")
+                    leia(anos[totalCarros])
+                    enquanto (anos[totalCarros] < 1990) ou (anos[totalCarros] > anoAtual) faca
+                        escreva("Ano inválido. Digite novamente: ")
+                        leia(anos[totalCarros])
+                    fimenquanto
+                    escreva("Preço: R$ ")
+                    leia(precos[totalCarros])
+                    enquanto precos[totalCarros] < 10000 faca
+                        escreva("Preço deve ser >= R$10.000. Digite novamente: ")
+                        leia(precos[totalCarros])
+                    fimenquanto
+                    escreva("Estoque: ")
+                    leia(estoques[totalCarros])
+                senao
+                    escreval("Limite de carros cadastrados atingido.")
+                fimse
+            caso 2
+                // Cadastro de Cliente
+                escreva("Nome do Cliente: ")
+                leia(clienteNome)
+                escreva("CPF (11 dígitos): ")
+                leia(clienteCPF)
 
-        repita
-            escreva("Ano (>= 1990): ")
-            leia(carros[i].ano)
-        ate carros[i].ano >= 1990
+                    escreva("CPF inválido. Digite novamente: ")
+                    leia(clienteCPF)
 
-        repita
-            escreva("Preço (mínimo R$10.000): ")
-            leia(carros[i].preco)
-        ate carros[i].preco >= 10000
+                escreva("Email: ")
+                leia(clienteEmail)
+                enquanto pos("@", clienteEmail) = 0 faca
+                    escreva("Email inválido. Digite novamente: ")
+                    leia(clienteEmail)
+                fimenquanto
+            caso 3
+                // Registro de Compra
+                escreval("=== Registro de Compra ===")
+                escreval("Carros disponíveis:")
+                para i de 1 ate totalCarros faca
+                    se estoques[i] > 0 entao
+                        escreval(i, ". ", modelos[i], " - Ano: ", anos[i], " - Preço: R$ ", precos[i], " - Estoque: ", estoques[i])
+                    fimse
+                fimpara
+                escreva("Digite o número do carro que deseja comprar (0 para finalizar): ")
+                leia(i)
+                enquanto i <> 0 faca
+                    se (i >= 1) e (i <= totalCarros) e (estoques[i] > 0) entao
+                        escreva("Quantidade desejada: ")
+                        leia(j)
+                        se j <= estoques[i] entao
+                            totalCompras <- totalCompras + 1
+                            carrosComprados[totalCompras] <- i
+                            qtdComprados[totalCompras] <- j
+                            estoques[i] <- estoques[i] - j
+                        senao
+                            escreval("Quantidade indisponível em estoque.")
+                        fimse
+                    senao
+                        escreval("Carro inválido ou sem estoque.")
+                    fimse
+                    escreva("Digite o número do próximo carro (0 para finalizar): ")
+                    leia(i)
+                fimenquanto
+            caso 4
+                // Geração de Relatório Final
+                escreval("=== Relatório Final ===")
+                precoTotal <- 0
+                descontoTotal <- 0
+                impostoTotal <- 0
+                valorFinal <- 0
+                maiorPreco <- 0
+                somaPrecos <- 0
 
-        escreva("Estoque disponível: ")
-        leia(carros[i].estoque)
-    fimpara
+                escreval("Cliente: ", clienteNome)
+                escreval("CPF: ", clienteCPF)
+                escreval("Email: ", clienteEmail)
+                escreval("Carros Comprados:")
+                para i de 1 ate totalCompras faca
+                    j <- carrosComprados[i]
+                    escreval("- ", modelos[j], " - Ano: ", anos[j], " - Preço: R$ ", precos[j], " - Quantidade: ", qtdComprados[i])
+                    precoTotal <- precoTotal + (precos[j] * qtdComprados[i])
+                    somaPrecos <- somaPrecos + (precos[j] * qtdComprados[i])
+                    se precos[j] > maiorPreco entao
+                        maiorPreco <- precos[j]
+                        posMaiorPreco <- j
+                    fimse
+                fimpara
 
-    escreval()
-    escreval("=== COMPRAS ===")
-    qtdCompras <- 0
+                // Aplicar descontos
+                se totalCompras > 2 entao
+                    descontoTotal <- descontoTotal + (precoTotal * 0.05)
+                fimse
+                para i de 1 ate totalCompras faca
+                    j <- carrosComprados[i]
+                    se anos[j] < anoAtual entao
+                        descontoTotal <- descontoTotal + (precos[j] * qtdComprados[i] * 0.10)
+                    fimse
+                fimpara
 
-    enquanto verdadeiro faca
-        escreval()
-        escreval("Escolha o número do carro que deseja comprar:")
-        para i de 1 ate qtdCarros faca
-            escreval(i, " - ", carros[i].modelo, " | Ano: ", carros[i].ano, " | R$ ", carros[i].preco:0:2, " | Estoque: ", carros[i].estoque)
-        fimpara
+                // Aplicar imposto de luxo
+                se precoTotal > 100000 entao
+                    impostoTotal <- precoTotal * 0.08
+                fimse
 
-        escreval("Digite 0 para encerrar a compra.")
-        escreva("Escolha: ")
-        leia(escolha)
+                valorFinal <- precoTotal - descontoTotal + impostoTotal
+                mediaPrecos <- somaPrecos / totalCompras
 
-        se escolha = 0 entao
-            pare
-        fimse
-
-        se escolha >= 1 e escolha <= qtdCarros entao
-            se carros[escolha].estoque > 0 entao
-                qtdCompras <- qtdCompras + 1
-                compras[qtdCompras] <- escolha
-                carros[escolha].estoque <- carros[escolha].estoque - 1
-                escreval("Carro adicionado à compra.")
-            senao
-                escreval("Este carro está esgotado.")
-            fimse
-        senao
-            escreval("Escolha inválida.")
-        fimse
-    fimenquanto
-
-    // Exibir os carros comprados
-    escreval()
-    escreval("=== RELATÓRIO DE COMPRAS ===")
-    para i de 1 ate qtdCompras faca
-        escreval("Carro ", i, ": ", carros[compras[i]].modelo, " | R$ ", carros[compras[i]].preco:0:2)
-    fimpara
-
-    escreval("Quantidade de carros comprados: ", qtdCompras)
-fimalgoritmo
-
-
-
-
-
-
-algoritmo "CadastroCliente_AFSS"
-// Disciplina   : [Linguagem e Lógica de Programação] 
-// Professor   : Antonio Carlos Nicolodi 
-
-var
-    nome : caractere
-    cpf : caractere
-    email : caractere
-
-// Função para validar CPF (11 dígitos numéricos)
-funcao logico isValidCPF(texto cpf)
-    inteiro i
-    logico valido <- verdadeiro
-
-    se comprimento(cpf) <> 11 entao
-        retorne falso
-    fimse
-
-    para i de 1 ate comprimento(cpf) faca
-        se nao (cpf[i] >= '0' e cpf[i] <= '9') entao
-            valido <- falso
-        fimse
-    fimpara
-
-    retorne valido
-fimfuncao
-
-// Função para validar email (deve conter @)
-funcao logico isValidEmail(texto email)
-    inteiro i
-    logico temArroba <- falso
-
-    para i de 1 ate comprimento(email) faca
-        se email[i] = '@' entao
-            temArroba <- verdadeiro
-        fimse
-    fimpara
-
-    retorne temArroba
-fimfuncao
-
-inicio
-    escreval("=== CADASTRO DO CLIENTE ===")
-
-    escreva("Nome: ")
-    leia(nome)
-
-    repita
-        escreva("CPF (11 números): ")
-        leia(cpf)
-    ate isValidCPF(cpf)
-
-    repita
-        escreva("E-mail: ")
-        leia(email)
-    ate isValidEmail(email)
-
-    escreval()
-    escreval("Cliente cadastrado com sucesso!")
-    escreval("Nome: ", nome)
-    escreval("CPF: ", cpf)
-    escreval("E-mail: ", email)
-fimalgoritmo
-
-
-
-algoritmo "CadastroCarros_AFSS"
-// Disciplina   : [Linguagem e Lógica de Programação] 
-// Professor   : Antonio Carlos Nicolodi 
-
-var
-    i, qtdCarros : inteiro
-
-    carros : vetor[1..50] de registro
-        modelo : caractere
-        ano : inteiro
-        preco : real
-        estoque : inteiro
-    fimregistro
-
-inicio
-    escreval("=== CADASTRO DE CARROS ===")
-
-    repita
-        escreva("Quantos carros deseja cadastrar (máx 50)? ")
-        leia(qtdCarros)
-    ate qtdCarros >= 1 e qtdCarros <= 50
-
-    para i de 1 ate qtdCarros faca
-        escreval()
-        escreval("Carro ", i)
-
-        escreva("Modelo: ")
-        leia(carros[i].modelo)
-
-        repita
-            escreva("Ano (>= 1990): ")
-            leia(carros[i].ano)
-        ate carros[i].ano >= 1990
-
-        repita
-            escreva("Preço (>= R$10.000): ")
-            leia(carros[i].preco)
-        ate carros[i].preco >= 10000
-
-        escreva("Estoque: ")
-        leia(carros[i].estoque)
-    fimpara
-
-    escreval()
-    escreval("Carros cadastrados com sucesso:")
-    para i de 1 ate qtdCarros faca
-        escreval("Modelo: ", carros[i].modelo)
-        escreval("Ano: ", carros[i].ano)
-        escreval("Preço: R$ ", carros[i].preco:0:2)
-        escreval("Estoque: ", carros[i].estoque)
-        escreval("------------------------")
-    fimpara
+                escreval("Valor Total sem Desconto: R$ ", precoTotal)
+                escreval("Descontos Aplicados: R$ ", descontoTotal)
+                escreval("Impostos Aplicados: R$ ", impostoTotal)
+                escreval("Valor Final a Pagar: R$ ", valorFinal)
+                escreval("Carro Mais Caro Comprado: ", modelos[posMaiorPreco], " - R$ ", maiorPreco)
+                escreval("Média de Preços dos Carros Comprados: R$ ", mediaPrecos)
+            caso 5
+                escreval("Encerrando o sistema...")
+            outrocaso
+                escreval("Opção inválida.")
+        fimescolha
+      ate opcao=5
 fimalgoritmo
